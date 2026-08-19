@@ -119,10 +119,7 @@ func (c *Coordinator) Evaluate(ctx context.Context, request DecisionRequest) (De
 		job = &value
 	}
 	resultJSON, _ := json.Marshal(result)
-	record := store.DecisionPersistence{TenantID: request.Context.TenantID, RequestID: request.RequestID, Rule: request.Rule, Outcome: result.Code, Result: resultJSON, Audit: event, Outbox: job}
-	if err = repository.PersistAudit(ctx, record); err == nil {
-		err = repository.PersistRemainder(ctx, record)
-	}
+	err = repository.Persist(ctx, store.DecisionPersistence{TenantID: request.Context.TenantID, RequestID: request.RequestID, Rule: request.Rule, Outcome: result.Code, Result: resultJSON, Audit: event, Outbox: job})
 	if err != nil {
 		return DecisionResponse{}, fault.Wrap(fault.CodeInternal, "coordinator.evaluate", "persist decision", err)
 	}
